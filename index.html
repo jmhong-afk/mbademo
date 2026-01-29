@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MBA 성적관리 시스템 (프로토타입)</title>
+  <style>
+    :root{
+      --bg0:#070a14;--bg1:#0b1020;
+      --card:rgba(18,26,51,.86);
+      --panel:rgba(255,255,255,.03);
+      --line:rgba(255,255,255,.12);
+      --text:#e8ecff;--muted:#a7b0d6;
+      --accent:#3b82f6;--accent2:#60a5fa;
+      --ok:#22c55e;--warn:#fbbf24;--bad:#a855f7;
+      --shadow:0 18px 50px rgba(0,0,0,.38);
+      --r16:16px;--r20:20px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Apple SD Gothic Neo,Noto Sans KR,Helvetica,Arial;
+      background:radial-gradient(1000px 600px at 15% -10%, rgba(59,130,246,.22), transparent 55%),
+                radial-gradient(900px 520px at 90% 0%, rgba(168,85,247,.16), transparent 55%),
+                linear-gradient(180deg,var(--bg0),var(--bg1));
+      color:var(--text);
+    }
+    a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+    .wrap{max-width:1180px;margin:0 auto;padding:22px}
+
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:42px;height:42px;border-radius:14px;
+      background:radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6);
+      box-shadow:0 14px 40px rgba(59,130,246,.22);
+      position:relative;
+    }
+    .logo::after{content:"";position:absolute;inset:-1px;border-radius:14px;border:1px solid rgba(255,255,255,.16)}
+    .title{font-weight:900;letter-spacing:-.03em;font-size:16px}
+    .subtitle{color:var(--muted);font-size:12.5px;margin-top:3px}
+
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .pill{font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--muted);background:rgba(255,255,255,.02)}
+
+    .grid{display:grid;grid-template-columns:380px 1fr;gap:16px}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r20);
+      padding:16px; box-shadow:var(--shadow); backdrop-filter: blur(10px);
+    }
+    .card h2{margin:0 0 10px 0;font-size:16px}
+    .card h3{margin:0 0 10px 0;font-size:14px}
+
+    label{font-size:12px;color:var(--muted)}
+    input,select,textarea{width:100%; padding:10px 11px; border-radius:14px;
+      border:1px solid var(--line); background:#0b1230; color:var(--text); outline:none;
+    }
+    textarea{min-height:92px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:rgba(96,165,250,.55); box-shadow:0 0 0 3px rgba(96,165,250,.15)}
+
+    button{border:1px solid var(--line);background:#0c1433;color:var(--text);
+      padding:10px 12px;border-radius:14px; cursor:pointer
+    }
+    button:hover{border-color:rgba(96,165,250,.45)}
+    button.ghost{background:transparent}
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 12px}
+    .tab{padding:8px 10px;border-radius:999px;border:1px solid var(--line);
+      color:var(--muted); cursor:pointer; user-select:none; background:rgba(255,255,255,.01)
+    }
+    .tab.active{border-color:rgba(96,165,250,.65); color:var(--text); background:rgba(96,165,250,.10)}
+
+    .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--r16); padding:12px}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+
+    .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;border-radius:999px;
+      border:1px solid var(--line); color:var(--muted); background:rgba(255,255,255,.02)
+    }
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--muted)}
+    .dot.ok{background:var(--accent)} .dot.warn{background:var(--ok)} .dot.bad{background:var(--bad)}
+
+    .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px}
+    @media (max-width: 980px){.kpi{grid-template-columns:1fr}}
+    .kpi .box{padding:12px;border-radius:var(--r16);border:1px solid var(--line); background:rgba(255,255,255,.03)}
+    .kpi .num{font-size:24px;font-weight:900;letter-spacing:-.02em}
+
+    .split{display:grid;grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width: 980px){.split{grid-template-columns:1fr}}
+
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:var(--r16);border:1px solid var(--line)}
+    th,td{padding:10px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+    th{position:sticky;top:0;z-index:1;background:rgba(255,255,255,.06);text-align:left;color:var(--muted);font-weight:700}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(255,255,255,.02)}
+
+    .meter{height:10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line); overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,#93c5fd,#3b82f6);width:0%}
+
+    .toast{position:fixed;right:18px;bottom:18px; padding:10px 12px;background:rgba(18,26,51,.96);
+      border:1px solid var(--line); border-radius:14px; color:var(--text); box-shadow:0 18px 40px rgba(0,0,0,.42);
+      display:none; max-width:460px
+    }
+    .toast.show{display:block}
+
+    .footer{margin-top:16px;color:var(--muted);font-size:12px}
+    code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:10px;border:1px solid var(--line)}
+
+    /* flow stepper */
+    .stepper{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+    .step{display:flex;align-items:center;gap:8px; padding:8px 10px;border-radius:999px;
+      border:1px solid var(--line); background:rgba(255,255,255,.02); color:var(--muted); font-size:12px
+    }
+    .step .n{width:18px;height:18px;border-radius:999px;border:1px solid var(--line);
+      display:flex;align-items:center;justify-content:center; font-weight:750; font-size:11px; color:var(--muted)
+    }
+    .step.active{border-color:rgba(96,165,250,.6); color:var(--text); background:rgba(96,165,250,.10)}
+    .step.active .n{border-color:rgba(96,165,250,.6); color:var(--text)}
+
+    /* landing buttons (like screenshot) */
+    .landingWrap{min-height:520px; display:flex; align-items:center; justify-content:center}
+    .landingCard{max-width:640px;width:100%; background:rgba(255,255,255,.92); color:#0b1220;
+      border-radius:18px; padding:22px; box-shadow:0 30px 80px rgba(0,0,0,.35)
+    }
+    .landingInner{max-width:460px;margin:0 auto; text-align:center; padding:12px 6px}
+    .landingIcon{width:64px;height:64px;border-radius:999px;background:#2563eb;color:white;
+      display:flex;align-items:center;justify-content:center;margin:4px auto 12px
+    }
+    .landingTitle{font-size:28px;font-weight:900;letter-spacing:-.04em;margin:0}
+    .landingSub{margin:10px 0 18px;color:#6b7280;font-size:18px}
+    .bigBtn{width:100%;padding:18px 16px;border-radius:14px;border:none;color:white;font-size:20px;font-weight:800;
+      display:flex;gap:10px;align-items:center;justify-content:center; cursor:pointer;
+      box-shadow:0 10px 24px rgba(0,0,0,.14)
+    }
+    .bigBtn + .bigBtn{margin-top:14px}
+    .bigBlue{background:linear-gradient(180deg,#3b82f6,#2563eb)}
+    .bigGreen{background:linear-gradient(180deg,#22c55e,#16a34a)}
+    .bigPurple{background:linear-gradient(180deg,#a855f7,#7c3aed)}
+    .bigBtn:hover{filter:brightness(1.03)}
+    .bigBtn:active{transform:translateY(1px)}
+    .landingNote{margin-top:16px;background:#eef2ff;border-radius:12px;padding:12px 12px; text-align:left; color:#1e3a8a}
+
+    /* side drawer */
+    .drawerBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none}
+    .drawerBackdrop.show{display:block}
+    .drawer{position:fixed;top:0;right:0;height:100%;width:min(560px, 94vw);
+      background:rgba(10,14,30,.92);border-left:1px solid var(--line);backdrop-filter: blur(12px);
+      transform:translateX(100%);transition:transform .18s ease; padding:14px; overflow:auto
+    }
+    .drawerBackdrop.show .drawer{transform:translateX(0)}
+    .drawerTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+
+    .hl{border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:var(--r16); padding:12px}
+    .hlTop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+    .hlTitle{font-weight:820}
+
+    .empty{padding:14px;border:1px dashed rgba(255,255,255,.2);border-radius:var(--r16);color:var(--muted);background:rgba(255,255,255,.02)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="title">MBA 성적관리 시스템 (프로토타입)</div>
+          <div class="subtitle">역할 선택 → 대시보드 → 입력/관리 → 리포트 → (PPT 추출)</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill" id="envPill">데모 데이터: 로딩중…</span>
+        <button class="ghost" id="btnReset">데이터 초기화</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Landing / Role select (no real login) -->
+      <div class="card" id="landingCard" style="display:none">
+        <div class="landingWrap">
+          <div class="landingCard">
+            <div class="landingInner">
+              <div class="landingIcon" aria-hidden="true">
+                <!-- book icon -->
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6.5C4 5.119 5.119 4 6.5 4H20V19.5C20 20.881 18.881 22 17.5 22H6.5C5.119 22 4 20.881 4 19.5V6.5Z" stroke="white" stroke-width="2"/><path d="M20 18H6.5C5.119 18 4 19.119 4 20.5" stroke="white" stroke-width="2"/><path d="M8 7H16" stroke="white" stroke-width="2"/></svg>
+              </div>
+              <h1 class="landingTitle">MBA 성적관리 시스템</h1>
+              <div class="landingSub">사용자 유형을 선택하세요</div>
+
+              <button class="bigBtn bigBlue" id="btnRoleParticipant">참가자로 시작</button>
+              <button class="bigBtn bigGreen" id="btnRoleJudge">교수/심사위원으로 시작</button>
+              <button class="bigBtn bigPurple" id="btnRoleAdmin">관리자로 시작</button>
+
+              <div class="landingNote">
+                <b>데모 안내:</b> 이 시스템은 프로토타입입니다. 데이터는 브라우저 localStorage에 저장됩니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- App -->
+      <div class="card" id="appCard" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2 style="margin:0">대시보드</h2>
+            <div class="muted small" id="whoami">-</div>
+          </div>
+          <div class="row">
+            <span class="badge" id="roleBadge"><span class="dot"></span><span>role</span></span>
+            <button class="ghost" id="btnSwitchRole">역할 다시 선택</button>
+          </div>
+        </div>
+
+        <div class="stepper" id="stepper"></div>
+        <div class="tabs" id="tabs"></div>
+        <div id="view"></div>
+
+        <div class="footer">
+          단일 HTML + LocalStorage 데모입니다. 운영용 확장 시, DB/권한/검증/리포트(PPT) 생성 파이프라인을 서버로 이관하세요.
+        </div>
+      </div>
+
+      <!-- right empty column on desktop: provide a quick hint panel -->
+      <div class="card" id="sideHint" style="display:none">
+        <h2>데모 가이드</h2>
+        <div class="panel">
+          <div style="font-weight:850;margin-bottom:6px">추천 체험 순서</div>
+          <div class="small muted">
+            1) 교수/심사위원 → 케이스/프로포절 점수와 코멘트 입력<br>
+            2) 관리자 → 참가자 현황 확인 / (모의) PPT 추출 데이터 다운로드<br>
+            3) 참가자 → 최종 리포트 탭에서 자동 요약/하이라이트 확인
+          </div>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div style="font-weight:850;margin-bottom:6px">버튼이 안 먹을 때</div>
+          <div class="small muted">브라우저 캐시가 원인일 수 있어요. <b>Ctrl+F5</b>로 강력 새로고침 후 다시 시도하세요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="drawerBackdrop" id="drawerBackdrop" aria-hidden="true">
+    <div class="drawer" id="drawer">
+      <div class="drawerTop">
+        <div>
+          <div style="font-weight:850;letter-spacing:-.02em" id="drawerTitle">상세</div>
+          <div class="muted small" id="drawerSub">-</div>
+        </div>
+        <button class="ghost" id="btnCloseDrawer">닫기</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+<script>
+/* ====== Storage ====== */
+const KEY = 'mba_eval_proto_v4';
+const nowISO = () => new Date().toISOString();
+
+function defaultState(){
+  const participants = Array.from({length:10}).map((_,i)=>({
+    id:`P${String(i+1).padStart(2,'0')}`,
+    name:`참가자${String(i+1).padStart(2,'0')}`,
+    email:`p${String(i+1).padStart(2,'0')}@demo`,
+    cohort:'MBA 2026',
+  }));
+  const cases = [
+    {id:'K1', name:'Case 1'},
+    {id:'K2', name:'Case 2'},
+    {id:'K3', name:'Case 3'},
+  ];
+  const sessions = [
+    {id:'S1', name:'1주차'},
+    {id:'S2', name:'2주차'},
+    {id:'S3', name:'3주차'},
+  ];
+
+  const users = [
+    ...participants.map(p => ({ id:`U_${p.id}`, email:p.email, name:p.name, role:'participant', participantId:p.id })),
+    { id:'U_J1', email:'judge@demo', name:'최선경(심사)', role:'judge', judgeId:'J1' },
+    { id:'U_A1', email:'admin@demo', name:'운영자', role:'admin' },
+  ];
+
+  const assignments = [{ judgeId:'J1', participantIds: participants.map(p=>p.id) }];
+  const caseScores = [];
+  const proposalScores = [];
+
+  const attendance = [];
+  for (const p of participants){
+    for (const s of sessions){
+      attendance.push({participantId:p.id, sessionId:s.id, sessionName:s.name, status:'정상', note:'', updatedBy:'seed', updatedAt:nowISO()});
+    }
+  }
+
+  const audit = [];
+
+  return { meta:{createdAt: nowISO(), version:4}, users, participants, cases, sessions, assignments, caseScores, proposalScores, attendance, audit, session:{ userId:null, activeTab:null, judgePid:null, adminPid:null, adminSid:null, adminQuery:'' } };
+}
+
+function load(){
+  const raw = localStorage.getItem(KEY);
+  if(!raw){
+    const s = defaultState();
+    save(s);
+    return s;
+  }
+  try{ return JSON.parse(raw); } catch(e){
+    const s = defaultState();
+    save(s);
+    return s;
+  }
+}
+function save(state){ localStorage.setItem(KEY, JSON.stringify(state)); }
+let state = load();
+
+/* ====== Utils ====== */
+const $ = (q) => document.querySelector(q);
+const el = (tag, attrs={}, children=[]) => {
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k==='class') n.className = v;
+    else if (k==='html') n.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else if (k==='style') n.setAttribute('style', v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of (children||[])) n.appendChild(typeof c==='string'? document.createTextNode(c):c);
+  return n;
+};
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function currentUser(){
+  const uid = state.session.userId;
+  return state.users.find(u=>u.id===uid) || null;
+}
+function roleLabel(role){
+  return role==='participant'?'참가자': role==='judge'?'교수/심사위원':'관리자';
+}
+
+function auditLog(action, payload){
+  const u = currentUser();
+  state.audit.unshift({
+    id: 'AUD_'+Math.random().toString(16).slice(2),
+    at: nowISO(),
+    user: u? {id:u.id, email:u.email, name:u.name, role:u.role} : {id:'system'},
+    action,
+    payload
+  });
+  if (state.audit.length > 700) state.audit.length = 700;
+}
+
+function upsertCaseScore({participantId, caseId, s1, s2, s3, comment}){
+  const u = currentUser();
+  const idx = state.caseScores.findIndex(x => x.participantId===participantId && x.caseId===caseId);
+  const item = {participantId, caseId, s1, s2, s3, comment, updatedBy:u?.email || 'demo', updatedAt:nowISO()};
+  if (idx>=0){ state.caseScores[idx] = item; auditLog('caseScore.update', item); }
+  else { state.caseScores.push(item); auditLog('caseScore.create', item); }
+}
+
+function upsertProposalScore({participantId, judgeId, score, comment}){
+  const u = currentUser();
+  const idx = state.proposalScores.findIndex(x => x.participantId===participantId && x.judgeId===judgeId);
+  const item = {participantId, judgeId, score, comment, updatedBy:u?.email || 'demo', updatedAt:nowISO()};
+  if (idx>=0){ state.proposalScores[idx] = item; auditLog('proposalScore.update', item); }
+  else { state.proposalScores.push(item); auditLog('proposalScore.create', item); }
+}
+
+function updateAttendance({participantId, sessionId, status, note}){
+  const u = currentUser();
+  const idx = state.attendance.findIndex(x => x.participantId===participantId && x.sessionId===sessionId);
+  if (idx<0) return;
+  const before = {...state.attendance[idx]};
+  state.attendance[idx] = {...state.attendance[idx], status, note, updatedBy:u?.email || 'demo', updatedAt:nowISO()};
+  auditLog('attendance.update', {before, after: state.attendance[idx]});
+}
+
+function scoreStats(list){
+  const xs = list.filter(x=>typeof x==='number' && !Number.isNaN(x));
+  if (!xs.length) return {avg:null, min:null, max:null};
+  const sum = xs.reduce((a,b)=>a+b,0);
+  return {avg: sum/xs.length, min: Math.min(...xs), max: Math.max(...xs)};
+}
+function fmtNum(x){ return (x===null||x===undefined)?'-' : (Math.round(x*10)/10).toString(); }
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function download(filename, content, mime='text/plain'){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function csvEscape(v){
+  const s = (v===null||v===undefined)? '' : String(v);
+  if (/[\n\r",]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function ellipsize(s, n=110){
+  const x = (s||'').trim();
+  if (!x) return '';
+  return x.length<=n? x : (x.slice(0,n-1) + '…');
+}
+
+/* ====== Drawer ====== */
+function openDrawer({title, sub, bodyNode}){
+  $('#drawerTitle').textContent = title || '상세';
+  $('#drawerSub').textContent = sub || '';
+  const b = $('#drawerBody');
+  b.innerHTML='';
+  b.appendChild(bodyNode);
+  $('#drawerBackdrop').classList.add('show');
+  $('#drawerBackdrop').setAttribute('aria-hidden','false');
+}
+function closeDrawer(){
+  $('#drawerBackdrop').classList.remove('show');
+  $('#drawerBackdrop').setAttribute('aria-hidden','true');
+}
+$('#btnCloseDrawer').addEventListener('click', closeDrawer);
+$('#drawerBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='drawerBackdrop') closeDrawer(); });
+
+/* ===== Domain ===== */
+function participantScoreSummary(pid){
+  const totals = state.cases.map(c=>{
+    const sc = state.caseScores.find(x=>x.participantId===pid && x.caseId===c.id);
+    return sc? (sc.s1+sc.s2+sc.s3) : null;
+  }).filter(x=>typeof x==='number');
+  const cstat = scoreStats(totals);
+  const ps = state.proposalScores.filter(x=>x.participantId===pid);
+  const pavg = ps.length ? (ps.reduce((a,b)=>a+b.score,0)/ps.length) : null;
+  const att = state.attendance.filter(x=>x.participantId===pid);
+  const abs = att.filter(x=>x.status==='결석').length;
+  const late = att.filter(x=>x.status==='지각').length;
+  return {caseAvg:cstat.avg, caseMin:cstat.min, caseMax:cstat.max, proposalAvg:pavg, abs, late};
+}
+function cohortCaseAvgs(){ return state.participants.map(pp=>participantScoreSummary(pp.id).caseAvg).filter(x=>typeof x==='number'); }
+
+function pickHighlightsForParticipant(pid){
+  const items = [];
+  for (const c of state.cases){
+    const sc = state.caseScores.find(x=>x.participantId===pid && x.caseId===c.id);
+    if (sc?.comment?.trim()) items.push({
+      kind:'케이스', title:`${c.name}`,
+      score:`${sc.s1}/${sc.s2}/${sc.s3} (총 ${(sc.s1+sc.s2+sc.s3)}/300)`,
+      comment: sc.comment, updatedAt: sc.updatedAt, updatedBy: sc.updatedBy,
+    });
+  }
+  for (const ps of state.proposalScores.filter(x=>x.participantId===pid)){
+    const judge = state.users.find(x=>x.role==='judge' && x.judgeId===ps.judgeId);
+    if (ps?.comment?.trim()) items.push({
+      kind:'프로포절', title:`${judge? judge.name : ps.judgeId}`,
+      score:`${ps.score}/100`,
+      comment: ps.comment, updatedAt: ps.updatedAt, updatedBy: ps.updatedBy,
+    });
+  }
+  items.sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
+  return items.slice(0,6);
+}
+
+function autoNarrative(pid){
+  const p = state.participants.find(x=>x.id===pid);
+  const sum = participantScoreSummary(pid);
+  const cohort = cohortCaseAvgs();
+  const cst = scoreStats(cohort);
+  const caseRows = state.cases.map(c=>{
+    const sc = state.caseScores.find(x=>x.participantId===pid && x.caseId===c.id);
+    const total = sc? (sc.s1+sc.s2+sc.s3) : null;
+    return {caseId:c.id, caseName:c.name, total};
+  }).filter(r=>typeof r.total==='number');
+  const best = caseRows.length? [...caseRows].sort((a,b)=>b.total-a.total)[0] : null;
+  const worst = caseRows.length? [...caseRows].sort((a,b)=>a.total-b.total)[0] : null;
+  const rel = (sum.caseAvg==null || cst.avg==null)? null : (sum.caseAvg - cst.avg);
+  const relTxt = rel==null? '비교 데이터가 부족합니다.' : (rel>=8? '코호트 평균 대비 상위권입니다.' : rel<=-8? '코호트 평균 대비 보완이 필요합니다.' : '코호트 평균과 유사한 수준입니다.');
+  const attMsg = (sum.abs>0) ? `출결에서 결석 ${sum.abs}회가 있어 운영상 리스크가 있습니다.` : (sum.late>0 ? `지각 ${sum.late}회가 있어 일정 관리가 필요합니다.` : '출결 이슈가 거의 없습니다.');
+  const proposalMsg = (sum.proposalAvg==null) ? '프로포절 평가는 아직 입력되지 않았습니다.' : (sum.proposalAvg>=85 ? '프로포절은 강점으로 보입니다.' : sum.proposalAvg<=70 ? '프로포절은 개선 여지가 있습니다.' : '프로포절은 무난한 수준입니다.');
+  const bullets = [];
+  bullets.push(`${p.name}님의 케이스 평균(총점 기준)은 ${fmtNum(sum.caseAvg)}점입니다. ${relTxt}`);
+  if (best) bullets.push(`가장 좋은 케이스는 ${best.caseName} (${best.total}/300)입니다.`);
+  if (worst && best && worst.caseId!==best.caseId) bullets.push(`상대적으로 낮은 케이스는 ${worst.caseName} (${worst.total}/300)입니다.`);
+  bullets.push(proposalMsg);
+  bullets.push(attMsg);
+  return bullets;
+}
+
+function exportParticipantReportText(pid){
+  const p = state.participants.find(x=>x.id===pid);
+  const sum = participantScoreSummary(pid);
+  const narrative = autoNarrative(pid);
+  const highlights = pickHighlightsForParticipant(pid);
+  const lines = [];
+  lines.push(`MBA 평가 리포트 (프로토타입)`);
+  lines.push(`- 참가자: ${p.name} (${p.id})`);
+  lines.push(`- 이메일: ${p.email}`);
+  lines.push(`- 생성 시각: ${new Date().toLocaleString('ko-KR')}`);
+  lines.push('');
+  lines.push('[요약]');
+  lines.push(`- 케이스 평균(총점/300): ${fmtNum(sum.caseAvg)}`);
+  lines.push(`- 프로포절 평균(/100): ${fmtNum(sum.proposalAvg)}`);
+  lines.push(`- 출결: 결석 ${sum.abs} / 지각 ${sum.late}`);
+  lines.push('');
+  lines.push('[자동 생성 요약문]');
+  for (const b of narrative) lines.push(`- ${b}`);
+  lines.push('');
+  lines.push('[코멘트 하이라이트]');
+  if (!highlights.length) lines.push('- (코멘트 없음)');
+  for (const h of highlights){
+    lines.push(`- (${h.kind}) ${h.title} | ${h.score} | ${ellipsize(h.comment, 180)}`);
+  }
+  return lines.join('\n');
+}
+
+function buildParticipantExportPayload(pid){
+  const p = state.participants.find(x=>x.id===pid);
+  const sum = participantScoreSummary(pid);
+  const narrative = autoNarrative(pid);
+  const highlights = pickHighlightsForParticipant(pid);
+  const caseDetails = state.cases.map(c=>{
+    const sc = state.caseScores.find(x=>x.participantId===pid && x.caseId===c.id);
+    return { caseId:c.id, caseName:c.name, s1:sc?.s1??null, s2:sc?.s2??null, s3:sc?.s3??null, total: sc? (sc.s1+sc.s2+sc.s3):null, comment: sc?.comment??'', updatedAt: sc?.updatedAt??null };
+  });
+  const proposalDetails = state.proposalScores.filter(x=>x.participantId===pid).map(x=>({judgeId:x.judgeId, score:x.score, comment:x.comment, updatedAt:x.updatedAt}));
+  const attendance = state.attendance.filter(x=>x.participantId===pid);
+  return { generatedAt: nowISO(), participant:p, summary:sum, narrative, highlights, caseDetails, proposalDetails, attendance };
+}
+
+/* ====== Navigation ====== */
+function setRole(role){
+  // choose a representative demo user
+  if (role==='participant') state.session.userId = state.users.find(u=>u.role==='participant')?.id || null;
+  if (role==='judge') state.session.userId = state.users.find(u=>u.role==='judge')?.id || null;
+  if (role==='admin') state.session.userId = state.users.find(u=>u.role==='admin')?.id || null;
+  state.session.activeTab = null;
+  auditLog('demo.roleSelect', {role});
+  save(state);
+  toast(`${roleLabel(role)} 화면으로 이동`);
+  render();
+}
+
+function roleSteps(role, tab){
+  const isReport = (role==='participant' && tab==='report');
+  const isDashboard = (role==='participant' && tab==='overview') || (role==='admin' && tab==='admin_overview');
+  const isManage = (role==='judge') || (role==='admin' && (tab==='admin_attendance' || tab==='admin_export'));
+  const isPpt = (role==='admin' && tab==='admin_ppt');
+  if (role==='participant'){
+    return [
+      {label:'역할 선택', active:false},
+      {label:'대시보드 확인', active:!!isDashboard},
+      {label:'(운영) 입력/관리', active:false},
+      {label:'최종 리포트', active:!!isReport},
+    ];
+  }
+  if (role==='judge'){
+    return [
+      {label:'역할 선택', active:false},
+      {label:'대시보드 확인', active:false},
+      {label:'점수 입력', active:true},
+      {label:'리포트(참가자)', active:false},
+    ];
+  }
+  return [
+    {label:'역할 선택', active:false},
+    {label:'대시보드 확인', active:!!isDashboard},
+    {label:'관리/내보내기', active:!!isManage},
+    {label:'PPT 추출', active:!!isPpt},
+  ];
+}
+
+/* ====== Views ====== */
+function render(){
+  $('#envPill').textContent = `데모 데이터 생성일: ${new Date(state.meta.createdAt).toLocaleString('ko-KR')}`;
+
+  const u = currentUser();
+  const isAuthed = !!u;
+  $('#landingCard').style.display = isAuthed ? 'none' : 'block';
+  $('#appCard').style.display = isAuthed ? 'block' : 'none';
+  $('#sideHint').style.display = 'block';
+
+  if (!u) return;
+
+  $('#whoami').textContent = `${u.name} · ${u.email}`;
+  const badge = $('#roleBadge');
+  badge.querySelector('span:last-child').textContent = roleLabel(u.role);
+  const dot = badge.querySelector('.dot');
+  dot.className = 'dot ' + (u.role==='participant'?'ok':u.role==='judge'?'warn':'bad');
+
+  const tabs = [];
+  if (u.role==='participant') tabs.push(['report','최종 리포트'], ['overview','대시보드'], ['attendance','출결'], ['cases','케이스'], ['proposal','프로포절']);
+  if (u.role==='judge') tabs.push(['judge_cases','케이스 입력'], ['judge_proposal','프로포절 입력'], ['audit','내 변경이력']);
+  if (u.role==='admin') tabs.push(['admin_overview','관리자 대시보드'], ['admin_attendance','출결 관리'], ['admin_export','내보내기(CSV)'], ['admin_ppt','PPT 추출(모의)'], ['audit','감사로그']);
+
+  const tabsEl = $('#tabs');
+  tabsEl.innerHTML = '';
+  const active = state.session.activeTab || tabs[0][0];
+  state.session.activeTab = active;
+
+  const stepper = $('#stepper');
+  stepper.innerHTML='';
+  roleSteps(u.role, active).forEach((s,i)=>{
+    stepper.appendChild(el('div',{class:'step'+(s.active?' active':'' )},[
+      el('div',{class:'n'},[String(i+1)]),
+      el('div',{},[s.label])
+    ]));
+  });
+
+  for (const [key,label] of tabs){
+    tabsEl.appendChild(el('div', {class:'tab'+(key===active?' active':''), onclick:()=>{state.session.activeTab=key; save(state); render();}}, [label]));
+  }
+
+  const view = $('#view');
+  view.innerHTML='';
+  view.appendChild(renderTab(u, active));
+}
+
+function renderTab(u, tab){
+  if (u.role==='participant') return renderParticipant(u, tab);
+  if (u.role==='judge') return renderJudge(u, tab);
+  return renderAdmin(u, tab);
+}
+
+/* ===== Participant ===== */
+function renderParticipant(u, tab){
+  const pid = u.participantId;
+  const p = state.participants.find(x=>x.id===pid);
+  const sum = participantScoreSummary(pid);
+
+  if (tab==='report'){
+    const narrative = autoNarrative(pid);
+    const highlights = pickHighlightsForParticipant(pid);
+    const cohort = cohortCaseAvgs();
+    const st = scoreStats(cohort);
+    const pct = (st.max && sum.caseAvg!=null) ? (sum.caseAvg / st.max)*100 : 0;
+
+    const root = el('div');
+
+    root.appendChild(el('div',{class:'panel'},[
+      el('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start'},[
+        el('div',{},[
+          el('div',{style:'font-weight:900; letter-spacing:-.02em; font-size:15px'},['최종 요약 카드(프로토타입)']),
+          el('div',{class:'muted small', style:'margin-top:4px'},[`대상: ${p.name} (${p.id}) · 생성: ${new Date().toLocaleString('ko-KR')}`])
+        ]),
+        el('div',{class:'row'},[
+          el('button',{onclick:()=>{download(`report_${p.id}.txt`, exportParticipantReportText(pid), 'text/plain;charset=utf-8'); toast('리포트(txt) 다운로드');}},['리포트 txt']),
+          el('button',{onclick:()=>{download(`report_${p.id}.json`, JSON.stringify(buildParticipantExportPayload(pid), null, 2), 'application/json;charset=utf-8'); toast('리포트(json) 다운로드');}},['리포트 json'])
+        ])
+      ]),
+
+      el('div',{class:'kpi'},[
+        el('div',{class:'box'},[el('div',{class:'muted small'},['케이스 평균(총점/300)']), el('div',{class:'num'},[fmtNum(sum.caseAvg)]), el('div',{class:'muted small'},[`min ${fmtNum(sum.caseMin)} / max ${fmtNum(sum.caseMax)}`])]),
+        el('div',{class:'box'},[el('div',{class:'muted small'},['프로포절 평균(/100)']), el('div',{class:'num'},[fmtNum(sum.proposalAvg)]), el('div',{class:'muted small'},['평가 건수에 따라 변동'])]),
+        el('div',{class:'box'},[el('div',{class:'muted small'},['출결(결석/지각)']), el('div',{class:'num'},[`${sum.abs}/${sum.late}`]), el('div',{class:'muted small'},['세부는 출결 탭'])]),
+      ]),
+
+      el('div',{style:'margin-top:6px'},[
+        el('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'},[
+          el('div',{style:'font-weight:780'},['코호트 대비(간단)']),
+          el('div',{class:'muted small'},[`코호트 평균 ${fmtNum(st.avg)} / 최대 ${fmtNum(st.max)}`])
+        ]),
+        el('div',{class:'meter', style:'margin-top:10px'},[ el('div',{class:'bar', style:`width:${clamp(pct,0,100).toFixed(0)}%`}) ]),
+      ])
+    ]));
+
+    root.appendChild(el('div',{class:'panel', style:'margin-top:12px'},[
+      el('div',{style:'font-weight:900; letter-spacing:-.02em'},['자동 문장 생성(요약)']),
+      el('div',{class:'muted small', style:'margin-top:6px'},['운영 버전에서는 문장 템플릿을 설정형으로 분리하는 것을 권장합니다.']),
+      el('div',{style:'margin-top:10px'},[ ...narrative.map(t=> el('div',{style:'margin:6px 0'},[ '• ' + t ])) ])
+    ]));
+
+    const hlWrap = el('div',{class:'panel', style:'margin-top:12px'},[
+      el('div',{style:'font-weight:900; letter-spacing:-.02em'},['코멘트 하이라이트']),
+      el('div',{class:'muted small', style:'margin-top:6px'},['최근 입력 코멘트 기준으로 노출합니다.'])
+    ]);
+
+    if (!highlights.length){
+      hlWrap.appendChild(el('div',{class:'empty', style:'margin-top:10px'},['아직 코멘트가 없습니다. (교수/심사위원으로 코멘트 입력 후 다시 확인)']));
+    } else {
+      const grid = el('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px'},[]);
+      for (const h of highlights){
+        grid.appendChild(el('div',{class:'hl'},[
+          el('div',{class:'hlTop'},[
+            el('div',{class:'hlTitle'},[`(${h.kind}) ${h.title}`]),
+            el('div',{class:'badge'},[h.score])
+          ]),
+          el('div',{class:'muted small'},[`${h.updatedBy} · ${new Date(h.updatedAt).toLocaleString('ko-KR')}`]),
+          el('div',{style:'margin-top:8px; line-height:1.55'},[ellipsize(h.comment, 220)])
+        ]));
+      }
+      hlWrap.appendChild(grid);
+    }
+
+    root.appendChild(hlWrap);
+
+    root.appendChild(el('div',{class:'panel', style:'margin-top:12px'},[
+      el('div',{style:'font-weight:780; margin-bottom:6px'},['다음 단계(운영 프로세스)']),
+      el('div',{class:'small muted'},[
+        '권장 흐름: (교수 입력) → (관리자 검수/잠금) → (참가자 리포트 확정) → (PPT 템플릿 기반 대량 추출).'
+      ])
+    ]));
+
+    return root;
+  }
+
+  if (tab==='overview'){
+    return el('div',{},[
+      el('div',{class:'kpi'},[
+        el('div',{class:'box'},[el('div',{class:'muted small'},['케이스 평균(총점/300)']), el('div',{class:'num'},[fmtNum(sum.caseAvg)])]),
+        el('div',{class:'box'},[el('div',{class:'muted small'},['프로포절 평균(/100)']), el('div',{class:'num'},[fmtNum(sum.proposalAvg)])]),
+        el('div',{class:'box'},[el('div',{class:'muted small'},['출결(결석/지각)']), el('div',{class:'num'},[`${sum.abs}/${sum.late}`])])
+      ]),
+      el('div',{class:'panel'},[
+        el('div',{style:'font-weight:780;margin-bottom:6px'},['안내']),
+        el('div',{class:'small muted'},['최종 리포트 탭에서 자동 요약/코멘트 하이라이트/다운로드를 확인할 수 있습니다.'])
+      ])
+    ]);
+  }
+
+  if (tab==='attendance'){
+    const myAtt = state.attendance.filter(x=>x.participantId===pid);
+    const tbl = el('table');
+    tbl.appendChild(el('thead',{},[el('tr',{},[el('th',{},['회차']), el('th',{},['상태']), el('th',{},['사유/메모']), el('th',{},['마지막 수정'])]) ]));
+    const body = el('tbody');
+    for (const a of myAtt){
+      body.appendChild(el('tr',{},[el('td',{},[a.sessionName]), el('td',{},[a.status]), el('td',{},[a.note||'-']), el('td',{},[`${a.updatedBy} · ${new Date(a.updatedAt).toLocaleString('ko-KR')}`]) ]));
+    }
+    tbl.appendChild(body);
+    return el('div',{},[el('h3',{},[`출결 (${p.name})`]), tbl]);
+  }
+
+  if (tab==='cases'){
+    const tbl = el('table');
+    tbl.appendChild(el('thead',{},[el('tr',{},[el('th',{},['케이스']), el('th',{},['점수(3항목)']), el('th',{},['총점/300']), el('th',{},['코멘트'])]) ]));
+    const body = el('tbody');
+    for (const c of state.cases){
+      const sc = state.caseScores.find(x=>x.participantId===pid && x.caseId===c.id);
+      const total = sc? (sc.s1+sc.s2+sc.s3): null;
+      body.appendChild(el('tr',{},[ el('td',{},[c.name]), el('td',{},[sc? `${sc.s1}/${sc.s2}/${sc.s3}`:'-']), el('td',{},[total===null?'-':String(total)]), el('td',{},[sc?.comment || '-']) ]));
+    }
+    tbl.appendChild(body);
+    return el('div',{},[el('h3',{},[`케이스 점수 (${p.name})`]), tbl]);
+  }
+
+  // proposal
+  const myProposal = state.proposalScores.filter(x=>x.participantId===pid);
+  const tbl = el('table');
+  tbl.appendChild(el('thead',{},[el('tr',{},[el('th',{},['평가자']), el('th',{},['점수/100']), el('th',{},['코멘트']), el('th',{},['마지막 수정'])]) ]));
+  const body = el('tbody');
+  if (!myProposal.length){ body.appendChild(el('tr',{},[el('td',{colspan:'4'},['아직 입력된 평가가 없습니다.'])])); }
+  else {
+    for (const ps of myProposal){
+      const judge = state.users.find(x=>x.role==='judge' && x.judgeId===ps.judgeId);
+      body.appendChild(el('tr',{},[ el('td',{},[judge? judge.name : ps.judgeId]), el('td',{},[String(ps.score)]), el('td',{},[ps.comment||'-']), el('td',{},[`${ps.updatedBy} · ${new Date(ps.updatedAt).toLocaleString('ko-KR')}`]) ]));
+    }
+  }
+  tbl.appendChild(body);
+  return el('div',{},[el('h3',{},[`프로포절 평가 (${p.name})`]), tbl]);
+}
+
+/* ===== Judge ===== */
+function renderJudge(u, tab){
+  const assign = state.assignments.find(a=>a.judgeId===u.judgeId);
+  const pids = assign? assign.participantIds : [];
+  const participants = state.participants.filter(p=>pids.includes(p.id));
+
+  if (tab==='audit'){
+    const items = state.audit.filter(a=>a.user?.email===u.email).slice(0,80);
+    const tbl = el('table');
+    tbl.appendChild(el('thead',{},[el('tr',{},[el('th',{},['시각']), el('th',{},['액션']), el('th',{},['내용'])]) ]));
+    const body = el('tbody');
+    if (!items.length){ body.appendChild(el('tr',{},[el('td',{colspan:'3'},['기록이 없습니다.'])])); }
+    for (const a of items){
+      body.appendChild(el('tr',{},[ el('td',{},[new Date(a.at).toLocaleString('ko-KR')]), el('td',{},[a.action]), el('td',{},[el('div',{class:'small muted'},[JSON.stringify(a.payload).slice(0,220)])]) ]));
+    }
+    tbl.appendChild(body);
+    return el('div',{},[el('h3',{},['내 변경이력(최근 80건)']), tbl]);
+  }
+
+  if (!participants.length) return el('div',{class:'empty'},['배정된 참가자가 없습니다.']);
+
+  const picker = el('div',{class:'panel', style:'margin:10px 0 12px'},[]);
+  picker.appendChild(el('div',{style:'font-weight:820'},['참가자 선택']));
+  const sel = el('select');
+  for (const p of participants){ sel.appendChild(el('option',{value:p.id},[`${p.name} (${p.id})`])); }
+  sel.value = state.session.judgePid || participants[0].id;
+  sel.addEventListener('change',()=>{state.session.judgePid=sel.value; save(state); render();});
+  picker.appendChild(sel);
+
+  const pid = sel.value;
+  const p = state.participants.find(x=>x.id===pid);
+
+  if (tab==='judge_cases'){
+    const root = el('div',{},[picker, el('h3',{},[`케이스 입력 · ${p.name}`])]);
+    for (const c of state.cases){
+      const existing = state.caseScores.find(x=>x.participantId===pid && x.caseId===c.id) || {s1:0,s2:0,s3:0,comment:''};
+      const box = el('div',{class:'panel', style:'margin-bottom:12px'},[]);
+      box.appendChild(el('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px'},[
+        el('div',{style:'font-weight:820'},[c.name]),
+        el('div',{class:'muted small'},[existing.updatedAt? `마지막 저장: ${new Date(existing.updatedAt).toLocaleString('ko-KR')}`:'미입력'])
+      ]));
+      const s1 = el('input',{type:'number', min:'0', max:'100', value:String(existing.s1)});
+      const s2 = el('input',{type:'number', min:'0', max:'100', value:String(existing.s2)});
+      const s3 = el('input',{type:'number', min:'0', max:'100', value:String(existing.s3)});
+      const cm = el('textarea',{},[existing.comment||'']);
+      box.appendChild(el('div',{class:'split'},[
+        el('div',{},[el('label',{},['점수 1']), s1]),
+        el('div',{},[el('label',{},['점수 2']), s2]),
+        el('div',{},[el('label',{},['점수 3']), s3]),
+        el('div',{},[el('label',{},['코멘트']), cm]),
+      ]));
+      box.appendChild(el('div',{style:'margin-top:10px;display:flex;justify-content:flex-end'},[
+        el('button',{onclick:()=>{upsertCaseScore({participantId:pid, caseId:c.id, s1:Number(s1.value||0), s2:Number(s2.value||0), s3:Number(s3.value||0), comment:cm.value||''}); save(state); toast('저장 완료'); render();}},['저장'])
+      ]));
+      root.appendChild(box);
+    }
+    return root;
+  }
+
+  // proposal
+  const existing = state.proposalScores.find(x=>x.participantId===pid && x.judgeId===u.judgeId) || {score:0, comment:''};
+  const score = el('input',{type:'number', min:'0', max:'100', value:String(existing.score)});
+  const cm = el('textarea',{},[existing.comment||'']);
+  return el('div',{},[
+    picker,
+    el('h3',{},[`프로포절 입력 · ${p.name}`]),
+    el('div',{class:'panel'},[
+      el('div',{class:'split'},[
+        el('div',{},[el('label',{},['점수(0~100)']), score]),
+        el('div',{},[el('label',{},['코멘트']), cm]),
+      ]),
+      el('div',{style:'margin-top:10px;display:flex;justify-content:flex-end'},[
+        el('button',{onclick:()=>{upsertProposalScore({participantId:pid, judgeId:u.judgeId, score:Number(score.value||0), comment:cm.value||''}); save(state); toast('저장 완료'); render();}},['저장'])
+      ])
+    ])
+  ]);
+}
+
+/* ===== Admin ===== */
+function renderAdmin(u, tab){
+  if (tab==='admin_ppt'){
+    const root = el('div',{},[
+      el('h3',{},['PPT 추출 (모의)']),
+      el('div',{class:'panel'},[
+        el('div',{class:'muted small'},['현재는 PPTX 생성까지는 붙이지 않았고, PPT 템플릿 생성 파이프라인에 넘길 리포트 데이터(JSON)와 요약 텍스트(TXT)를 추출할 수 있게 해두었습니다.'])
+      ])
+    ]);
+    const ps = el('select');
+    for (const p of state.participants){ ps.appendChild(el('option',{value:p.id},[`${p.name} (${p.id})`])); }
+    ps.value = state.session.adminPid || state.participants[0].id;
+    ps.addEventListener('change',()=>{state.session.adminPid=ps.value; save(state); render();});
+    root.appendChild(el('div',{class:'panel', style:'margin-top:12px'},[
+      el('div',{style:'font-weight:820;margin-bottom:8px'},['대상 선택']),
+      ps,
+      el('div',{style:'margin-top:10px;display:flex;gap:10px;flex-wrap:wrap'},[
+        el('button',{onclick:()=>{const pid=ps.value; const p=state.participants.find(x=>x.id===pid); download(`report_${p.id}.txt`, exportParticipantReportText(pid), 'text/plain;charset=utf-8'); toast('리포트(txt) 다운로드');}},['TXT 다운로드']),
+        el('button',{onclick:()=>{const pid=ps.value; const p=state.participants.find(x=>x.id===pid); download(`report_${p.id}.json`, JSON.stringify(buildParticipantExportPayload(pid), null, 2), 'application/json;charset=utf-8'); toast('리포트(json) 다운로드');}},['JSON 다운로드'])
+      ])
+    ]));
+    return root;
+  }
+
+  if (tab==='admin_export'){
+    const root = el('div',{},[el('h3',{},['CSV 내보내기']), el('div',{class:'muted small', style:'margin-bottom:10px'},['운영자가 엑셀/슬라이드 작업에 바로 쓸 수 있도록 최소 데이터셋을 뽑습니다.'])]);
+
+    const btn1 = el('button',{onclick:()=>{
+      const header = ['participantId','name','email','caseAvgTotal','proposalAvg','absences','lates'];
+      const lines = [header.join(',')];
+      for (const p of state.participants){
+        const s = participantScoreSummary(p.id);
+        lines.push([p.id,p.name,p.email,fmtNum(s.caseAvg),fmtNum(s.proposalAvg),s.abs,s.late].map(csvEscape).join(','));
+      }
+      download('participants_summary.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('participants_summary.csv 다운로드');
+    }},['참가자 요약 CSV']);
+
+    const btn2 = el('button',{onclick:()=>{
+      const header = ['participantId','caseId','s1','s2','s3','comment','updatedBy','updatedAt'];
+      const lines = [header.join(',')];
+      for (const x of state.caseScores){
+        lines.push([x.participantId,x.caseId,x.s1,x.s2,x.s3,x.comment,x.updatedBy,x.updatedAt].map(csvEscape).join(','));
+      }
+      download('case_scores.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('case_scores.csv 다운로드');
+    }},['케이스 점수 CSV']);
+
+    const btn3 = el('button',{onclick:()=>{
+      const header = ['participantId','judgeId','score','comment','updatedBy','updatedAt'];
+      const lines = [header.join(',')];
+      for (const x of state.proposalScores){
+        lines.push([x.participantId,x.judgeId,x.score,x.comment,x.updatedBy,x.updatedAt].map(csvEscape).join(','));
+      }
+      download('proposal_scores.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('proposal_scores.csv 다운로드');
+    }},['프로포절 점수 CSV']);
+
+    const btn4 = el('button',{onclick:()=>{
+      const header = ['participantId','sessionId','sessionName','status','note','updatedBy','updatedAt'];
+      const lines = [header.join(',')];
+      for (const x of state.attendance){
+        lines.push([x.participantId,x.sessionId,x.sessionName,x.status,x.note,x.updatedBy,x.updatedAt].map(csvEscape).join(','));
+      }
+      download('attendance.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('attendance.csv 다운로드');
+    }},['출결 CSV']);
+
+    root.appendChild(el('div',{class:'panel'},[el('div',{class:'row', style:'gap:10px; flex-wrap:wrap'},[btn1,btn2,btn3,btn4])]));
+    return root;
+  }
+
+  if (tab==='admin_attendance'){
+    const root = el('div',{},[el('h3',{},['출결 관리']), el('div',{class:'muted small', style:'margin-bottom:10px'},['참가자/회차별로 상태를 빠르게 수정합니다.'])]);
+
+    const ps = el('select');
+    for (const p of state.participants){ ps.appendChild(el('option',{value:p.id},[`${p.name} (${p.id})`])); }
+    ps.value = state.session.adminPid || state.participants[0].id;
+    ps.addEventListener('change',()=>{state.session.adminPid=ps.value; save(state); render();});
+
+    const ss = el('select');
+    for (const s of state.sessions){ ss.appendChild(el('option',{value:s.id},[s.name])); }
+    ss.value = state.session.adminSid || state.sessions[0].id;
+    ss.addEventListener('change',()=>{state.session.adminSid=ss.value; save(state); render();});
+
+    const st = el('select');
+    for (const v of ['정상','지각','결석']) st.appendChild(el('option',{value:v},[v]));
+    const note = el('input',{placeholder:'사유/메모'});
+
+    const existing = state.attendance.find(x=>x.participantId===ps.value && x.sessionId===ss.value);
+    st.value = existing?.status || '정상';
+    note.value = existing?.note || '';
+
+    root.appendChild(el('div',{class:'panel'},[
+      el('div',{class:'split'},[
+        el('div',{},[el('label',{},['참가자']), ps]),
+        el('div',{},[el('label',{},['회차']), ss]),
+        el('div',{},[el('label',{},['상태']), st]),
+        el('div',{},[el('label',{},['메모']), note]),
+      ]),
+      el('div',{style:'margin-top:10px;display:flex;justify-content:flex-end'},[
+        el('button',{onclick:()=>{updateAttendance({participantId:ps.value, sessionId:ss.value, status:st.value, note:note.value||''}); save(state); toast('출결 저장 완료'); render();}},['저장'])
+      ])
+    ]));
+    return root;
+  }
+
+  // admin_overview
+  const totalP = state.participants.length;
+  const totalCaseEntries = state.caseScores.length;
+  const totalProposalEntries = state.proposalScores.length;
+
+  const root = el('div',{},[
+    el('div',{class:'kpi'},[
+      el('div',{class:'box'},[el('div',{class:'muted small'},['참가자 수']), el('div',{class:'num'},[String(totalP)])]),
+      el('div',{class:'box'},[el('div',{class:'muted small'},['케이스 입력 건수']), el('div',{class:'num'},[String(totalCaseEntries)])]),
+      el('div',{class:'box'},[el('div',{class:'muted small'},['프로포절 입력 건수']), el('div',{class:'num'},[String(totalProposalEntries)])]),
+    ]),
+    el('div',{class:'panel'},[
+      el('div',{style:'font-weight:820;margin-bottom:6px'},['참가자 현황(클릭 시 상세)']),
+      el('div',{class:'muted small'},['운영 버전에서는 여기서 “확정/잠금” 상태를 두고 PPT 추출 조건으로 사용하면 좋습니다.'])
+    ])
+  ]);
+
+  const tbl = el('table');
+  tbl.appendChild(el('thead',{},[el('tr',{},[el('th',{},['참가자']), el('th',{},['케이스 평균(총점/300)']), el('th',{},['프로포절 평균/100']), el('th',{},['결석/지각']), el('th',{},['상세'])]) ]));
+  const body = el('tbody');
+  const rows = state.participants.map(p=>({p, ...participantScoreSummary(p.id)})).sort((a,b)=>(b.caseAvg||-1)-(a.caseAvg||-1));
+  for (const r of rows){
+    body.appendChild(el('tr',{onclick:()=>openParticipantDrawer(r.p.id)},[
+      el('td',{},[`${r.p.name} (${r.p.id})`]),
+      el('td',{},[fmtNum(r.caseAvg)]),
+      el('td',{},[fmtNum(r.proposalAvg)]),
+      el('td',{},[`결석 ${r.abs} / 지각 ${r.late}`]),
+      el('td',{},[el('button',{class:'ghost', onclick:(e)=>{e.stopPropagation(); openParticipantDrawer(r.p.id);}},['열기'])])
+    ]));
+  }
+  tbl.appendChild(body);
+  root.appendChild(tbl);
+  return root;
+}
+
+function openParticipantDrawer(pid){
+  const p = state.participants.find(x=>x.id===pid);
+  const sum = participantScoreSummary(pid);
+  const body = el('div',{},[
+    el('div',{class:'kpi', style:'grid-template-columns:1fr 1fr; margin-top:0'},[
+      el('div',{class:'box'},[el('div',{class:'muted small'},['케이스 평균']), el('div',{class:'num'},[fmtNum(sum.caseAvg)])]),
+      el('div',{class:'box'},[el('div',{class:'muted small'},['프로포절 평균']), el('div',{class:'num'},[fmtNum(sum.proposalAvg)])]),
+    ]),
+    el('div',{class:'panel'},[
+      el('div',{style:'font-weight:820;margin-bottom:8px'},['PPT 추출용 데이터']),
+      el('div',{class:'muted small', style:'margin-bottom:10px'},['이 참가자의 JSON/TXT를 다운로드해 템플릿 기반 PPT 생성기로 넘길 수 있습니다.']),
+      el('div',{class:'row'},[
+        el('button',{onclick:()=>{download(`report_${p.id}.txt`, exportParticipantReportText(pid), 'text/plain;charset=utf-8'); toast('리포트(txt) 다운로드');}},['TXT']),
+        el('button',{onclick:()=>{download(`report_${p.id}.json`, JSON.stringify(buildParticipantExportPayload(pid), null, 2), 'application/json;charset=utf-8'); toast('리포트(json) 다운로드');}},['JSON'])
+      ])
+    ])
+  ]);
+  openDrawer({title:`${p.name} (${p.id})`, sub:`${p.email} · ${p.cohort}`, bodyNode: body});
+}
+
+/* ====== Events ====== */
+$('#btnRoleParticipant').addEventListener('click', ()=> setRole('participant'));
+$('#btnRoleJudge').addEventListener('click', ()=> setRole('judge'));
+$('#btnRoleAdmin').addEventListener('click', ()=> setRole('admin'));
+$('#btnSwitchRole').addEventListener('click', ()=>{ state.session.userId=null; state.session.activeTab=null; save(state); render(); });
+
+$('#btnReset').addEventListener('click',()=>{
+  if(!confirm('로컬 데이터(LocalStorage)를 초기화할까요?')) return;
+  state = defaultState();
+  save(state);
+  toast('초기화 완료');
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
